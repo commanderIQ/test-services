@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-node-api
+  namespace: test-workloads
+  labels:
+    app: test-node-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-node-api
+  template:
+    metadata:
+      labels:
+        app: test-node-api
+    spec:
+      containers:
+        - name: test-node-api
+          image: test-node-api
+          ports:
+            - containerPort: 8081
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "25m"
+            limits:
+              memory: "64Mi"
+              cpu: "50m"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-node-api
+  namespace: test-workloads
+spec:
+  selector:
+    app: test-node-api
+  ports:
+    - port: 80
+      targetPort: 8081
+  type: ClusterIP
